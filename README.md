@@ -2,7 +2,7 @@
 
 ブラウザのタブを開くだけで、ローカル LLM と話せるページです。Linux を WebAssembly にした [unkernel](https://github.com/pithings/unkernel) の中で [llama.cpp](https://github.com/ggml-org/llama.cpp) を動かし、計算はブラウザの WebGPU (手元の GPU) で行います。インストールも自前のサーバーもいりません (GitHub Pages)。
 
-**試す: https://tamoco-mocomoco.github.io/unkernel-local-llm/** (まだ公開していません)
+**試す: https://tamoco-mocomoco.github.io/unkernel-local-llm/**
 
 - はじめの 1 回だけ、Linux のイメージ (78 MB)・llama.cpp (30 MB)・モデル (491 MB、Hugging Face から) を読み込みます。モデルなどはブラウザのサイトのデータ (IndexedDB) に残るので、2 回目からはすぐ始まります。
 - 入力した文は、どこにも送りません。中の Linux はインターネットにつながっていません。
@@ -43,6 +43,7 @@ node serve.mjs        # http://localhost:8790/ (Node の標準ライブラリだ
 
 - 「日本の首都はどこですか？一文で答えてください。」→「東京都です。」
 - 「WebAssembly とは何かを、日本語で 3 文で説明してください。」には、もっともらしいけれど正しくない説明が返りました。0.5B の小さなモデルです。
+- 公開した GitHub Pages (2026-12-02) でも、同じ順に最後まで動き、「日本の首都は东京です。」と答えました (中国語の字が混ざった)。
 - 試したのは Chrome だけです。
 
 ## ライセンス
