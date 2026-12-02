@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>タブの中のローカル LLM (unkernel × llama.cpp)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css">
+<script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.js"></script>
+<style>
+  :root { --bg: #f6f4fb; --ink: #2a2422; --sub: #6f6672; --accent: #5b5bd6; --card: #fff; --line: #e4def0; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #16151c; --ink: #ece9f2; --sub: #a59fb0; --card: #22202b; --line: #34303f; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.7 "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  p { margin: 6px 0; }
+  .sub { color: var(--sub); font-size: 13px; }
+  .bar { display: flex; gap: 12px; align-items: center; margin: 16px 0 10px; flex-wrap: wrap; }
+  button { background: var(--accent); color: #fff; border: 0; border-radius: 999px; padding: 10px 22px; font: inherit; font-weight: 700; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  #status { font-weight: 700; color: var(--sub); }
+  #status.ok { color: #2f9e6e; } #status.bad { color: #d14a5e; }
+  #term { height: 60vh; min-height: 360px; background: #1f2430; border-radius: 14px; padding: 10px; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; margin-top: 16px; }
+  summary { cursor: pointer; font-weight: 700; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 13px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>タブの中のローカル LLM</h1>
+  <p>このタブの中で Linux (<a href="https://github.com/pithings/unkernel">unkernel</a>) を起動し、llama.cpp でローカル LLM の Qwen2.5 0.5B と話します。計算はブラウザの WebGPU (あなたの GPU) で行い、入力した文はどこにも送りません。</p>
+  <p class="sub">はじめの 1 回だけ、Linux のイメージ (78 MB)・llama.cpp (30 MB)・モデル (491 MB、Hugging Face から) を読み込みます。モデルなどはブラウザのサイトのデータに残ります (約 600 MB)。Chrome 137 以降など、WebGPU と JSPI のあるブラウザで動きます。</p>
+  <div class="bar"><button id="start">はじめる</button><span id="status">まだ動いていません</span></div>
+  <div id="term"></div>
+  <details>
+    <summary>しくみと注意</summary>
+    <ul>
+      <li>Linux のカーネルは WebAssembly にしたもの (unkernel 0.3.0、カーネルは GPL-2.0)。中は Debian 13 (arm64)。</li>
+      <li>中の llama.cpp (b12674、Vulkan) の計算は、unkernel の Vulkan ドライバー (kwvk) を通って、このページの WebGPU で行います。</li>
+      <li>中の Linux はインターネットにつながりません。llama.cpp とモデルは、このページが取ってきて中に渡します (unkernel の <code>fetchRoutes</code>)。</li>
+      <li>0.5B の小さなモデルなので、答えはまちがえることがあります。日本語に中国語が混ざることもあります。</li>
+      <li>データを消すときは、このサイトのデータ (IndexedDB) を、ブラウザの設定から消してください。</li>
+    </ul>
+  </details>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
